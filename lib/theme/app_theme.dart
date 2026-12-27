@@ -6,13 +6,12 @@ class AppColors {
 
   static const Color primary = Color(0xFFA783D4);
   static const Color primaryDeep = Color(0xFF7D58B0);
-  static const Color primarySoft = Color(0xFFEDE4F8);
-  static const Color primaryTint = Color(0xFFF6F1FC);
-  static const Color background = Color(0xFFFCFAFF);
+  static const Color primarySoft = Color(0xFFF3EFF8);
+  static const Color background = Colors.white;
   static const Color surface = Colors.white;
-  static const Color textPrimary = Color(0xFF2B2138);
-  static const Color textSecondary = Color(0xFF6B5F7A);
-  static const Color border = Color(0xFFE4D9F2);
+  static const Color textPrimary = Color(0xFF1F1B24);
+  static const Color textSecondary = Color(0xFF6E6A75);
+  static const Color border = Color(0xFFE6E3EA);
 }
 
 class AppTheme {
@@ -32,7 +31,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.background,
+      scaffoldBackgroundColor: Colors.white,
       textTheme: const TextTheme(
         headlineLarge: TextStyle(
           fontSize: 32,
@@ -67,10 +66,9 @@ class AppTheme {
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
           elevation: 0,
-          shadowColor: AppColors.primary.withValues(alpha: 0.35),
-          minimumSize: const Size(double.infinity, 56),
+          minimumSize: const Size(double.infinity, 54),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(14),
           ),
           textStyle: const TextStyle(
             fontSize: 16,
@@ -83,29 +81,29 @@ class AppTheme {
         filled: true,
         fillColor: Colors.white,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 18,
-          vertical: 16,
+          horizontal: 16,
+          vertical: 15,
         ),
         hintStyle: const TextStyle(
-          color: Color(0xFF9B90A8),
+          color: Color(0xFF9E99A6),
           fontSize: 15,
         ),
-        prefixIconColor: AppColors.primary,
+        prefixIconColor: AppColors.textSecondary,
         suffixIconColor: AppColors.textSecondary,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.8),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: Color(0xFFD65A73)),
         ),
       ),

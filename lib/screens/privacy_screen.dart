@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
+import 'dart:math' as math;
 
-import '../theme/app_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+
 import 'login_screen.dart';
 
-/// Assurance screen communicating Gorbho's privacy promise before login.
 class PrivacyScreen extends StatefulWidget {
   const PrivacyScreen({super.key});
 
@@ -12,14 +14,23 @@ class PrivacyScreen extends StatefulWidget {
 }
 
 class _PrivacyScreenState extends State<PrivacyScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
+  static const Color _brandPurple = Color(0xFFA783D4);
+  static const Color _textPrimary = Color(0xFF1A1625);
+  static const Color _textSecondary = Color(0xFF6B6578);
+
   late final AnimationController _contentController;
+  late final AnimationController _orbitController;
+  late final AnimationController _pulseController;
+
   late final Animation<double> _fadeIn;
   late final Animation<Offset> _slideUp;
 
   @override
   void initState() {
     super.initState();
+
+    // Entry animation for the copy & button.
     _contentController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 650),
@@ -31,7 +42,7 @@ class _PrivacyScreenState extends State<PrivacyScreen>
     );
 
     _slideUp = Tween<Offset>(
-      begin: const Offset(0, 0.14),
+      begin: const Offset(0, 0.12),
       end: Offset.zero,
     ).animate(
       CurvedAnimation(
@@ -40,13 +51,25 @@ class _PrivacyScreenState extends State<PrivacyScreen>
       ),
     );
 
+    // Continuous slow rotation for the protective orbital arcs & dots.
+    _orbitController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 18),
+    )..repeat();
+
+    // Continuous gentle breathing pulse for the aura and logo float.
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat(reverse: true);
+
     _contentController.forward();
   }
 
   void _goToLogin() {
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 520),
+        transitionDuration: const Duration(milliseconds: 450),
         pageBuilder: (context, animation, secondaryAnimation) =>
             const LoginScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
@@ -58,7 +81,7 @@ class _PrivacyScreenState extends State<PrivacyScreen>
             opacity: curved,
             child: SlideTransition(
               position: Tween<Offset>(
-                begin: const Offset(0.06, 0),
+                begin: const Offset(0.05, 0),
                 end: Offset.zero,
               ).animate(curved),
               child: child,
@@ -72,217 +95,305 @@ class _PrivacyScreenState extends State<PrivacyScreen>
   @override
   void dispose() {
     _contentController.dispose();
+    _orbitController.dispose();
+    _pulseController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final screenHeight = MediaQuery.sizeOf(context).height;
 
-    return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppColors.primaryTint,
-              AppColors.background,
-              Colors.white,
-            ],
-            stops: [0.0, 0.45, 1.0],
-          ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
-            child: Column(
-              children: [
-                const SizedBox(height: 16),
-                // Brand logo carried smoothly from the splash screen.
-                Hero(
-                  tag: 'gorbho-logo',
-                  child: Container(
-                    width: 88,
-                    height: 88,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.24),
-                          blurRadius: 22,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
-                    child: Image.asset(
-                      'assets/images/Gorbho.png',
-                      fit: BoxFit.contain,
-                    ),
-                  ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: Column(
+          children: [
+            // Top hero section with animated protective aura & orbital rings.
+            Container(
+              width: double.infinity,
+              height: screenHeight * 0.46,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    _brandPurple.withValues(alpha: 0.28),
+                    _brandPurple.withValues(alpha: 0.10),
+                    Colors.white,
+                  ],
+                  stops: const [0.0, 0.65, 1.0],
                 ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Gorbho',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primaryDeep,
-                    letterSpacing: 0.3,
-                  ),
-                ),
-                const Spacer(),
-                FadeTransition(
-                  opacity: _fadeIn,
-                  child: SlideTransition(
-                    position: _slideUp,
-                    child: Column(
-                      children: [
-                        Container(
-                          width: 84,
-                          height: 84,
-                          decoration: BoxDecoration(
-                            color: AppColors.primarySoft,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: AppColors.primary.withValues(alpha: 0.25),
-                              width: 1.5,
+              ),
+              child: SafeArea(
+                bottom: false,
+                child: Center(
+                  child: SizedBox(
+                    width: 280,
+                    height: 280,
+                    child: AnimatedBuilder(
+                      animation: Listenable.merge([
+                        _orbitController,
+                        _pulseController,
+                      ]),
+                      builder: (context, child) {
+                        final pulse = Curves.easeInOut
+                            .transform(_pulseController.value);
+                        final angle = _orbitController.value * 2 * math.pi;
+
+                        return Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            // Outer breathing radial aura.
+                            Transform.scale(
+                              scale: 0.94 + (pulse * 0.12),
+                              child: Container(
+                                width: 250,
+                                height: 250,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: RadialGradient(
+                                    colors: [
+                                      _brandPurple.withValues(alpha: 0.24),
+                                      _brandPurple.withValues(alpha: 0.07),
+                                      Colors.transparent,
+                                    ],
+                                    stops: const [0.25, 0.68, 1.0],
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
-                          child: const Icon(
-                            Icons.verified_user_rounded,
-                            size: 40,
-                            color: AppColors.primaryDeep,
-                          ),
-                        ),
-                        const SizedBox(height: 28),
-                        Text(
-                          'Your data is private',
-                          textAlign: TextAlign.center,
-                          style: textTheme.headlineMedium?.copyWith(
-                            color: AppColors.textPrimary,
-                            fontSize: 28,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 22,
-                            vertical: 20,
-                          ),
+
+                            // Counter-rotating dashed orbital arcs.
+                            CustomPaint(
+                              size: const Size(240, 240),
+                              painter: _PrivacyOrbitPainter(
+                                angle: angle,
+                                color: _brandPurple,
+                              ),
+                            ),
+
+                            // Three subtle orbiting accent dots.
+                            _OrbitDot(
+                              radius: 108,
+                              angle: angle,
+                              size: 9,
+                              opacity: 0.85,
+                            ),
+                            _OrbitDot(
+                              radius: 108,
+                              angle: angle + (2 * math.pi / 3),
+                              size: 6,
+                              opacity: 0.50,
+                            ),
+                            _OrbitDot(
+                              radius: 88,
+                              angle: -angle * 1.4 + 0.8,
+                              size: 5,
+                              opacity: 0.65,
+                            ),
+
+                            // Gently floating logo badge.
+                            Transform.translate(
+                              offset: Offset(0, (pulse - 0.5) * -8),
+                              child: child,
+                            ),
+                          ],
+                        );
+                      },
+                      child: Hero(
+                        tag: 'gorbho-logo',
+                        child: Container(
+                          width: 138,
+                          height: 138,
+                          padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(color: AppColors.border),
+                            color: _brandPurple,
+                            shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.primary.withValues(alpha: 0.08),
-                                blurRadius: 24,
-                                offset: const Offset(0, 10),
+                                color: _brandPurple.withValues(alpha: 0.36),
+                                blurRadius: 28,
+                                offset: const Offset(0, 12),
                               ),
                             ],
                           ),
-                          child: Text(
-                            'Your information is protected, and whatever you share stays with you',
-                            textAlign: TextAlign.center,
-                            style: textTheme.bodyLarge?.copyWith(
-                              color: AppColors.textSecondary,
-                              fontSize: 16.5,
-                              height: 1.6,
-                            ),
+                          child: Image.asset(
+                            'assets/images/Gorbho_Logo2.png',
+                            fit: BoxFit.contain,
+                    
                           ),
                         ),
-                        const SizedBox(height: 22),
-                        const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            _TrustBadge(
-                              icon: Icons.lock_outline_rounded,
-                              label: 'Protected',
-                            ),
-                            SizedBox(width: 12),
-                            _TrustBadge(
-                              icon: Icons.visibility_off_outlined,
-                              label: 'Only yours',
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const Spacer(flex: 2),
-                FadeTransition(
-                  opacity: _fadeIn,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.32),
-                          blurRadius: 18,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: ElevatedButton(
-                      onPressed: _goToLogin,
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text('Next'),
-                          SizedBox(width: 8),
-                          Icon(Icons.arrow_forward_rounded, size: 20),
-                        ],
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-              ],
+              ),
             ),
-          ),
+
+            // Middle branding copy + proportional pill button.
+            Expanded(
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 12),
+                      FadeTransition(
+                        opacity: _fadeIn,
+                        child: SlideTransition(
+                          position: _slideUp,
+                          child: Column(
+                            children: [
+                              Text(
+                                'Your data is private',
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.outfit(
+                                  fontSize: 36,
+                                  fontWeight: FontWeight.w700,
+                                  color: _textPrimary,
+                                  letterSpacing: -1.0,
+                                  height: 1.12,
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              Text(
+                                'Your information is protected, and whatever you share stays with you.',
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.inter(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w400,
+                                  color: _textSecondary,
+                                  height: 1.55,
+                                  letterSpacing: -0.1,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 40),
+                      FadeTransition(
+                        opacity: _fadeIn,
+                        child: SizedBox(
+                          width: 156,
+                          height: 46,
+                          child: ElevatedButton(
+                            onPressed: _goToLogin,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _brandPurple,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: const StadiumBorder(),
+                            ),
+                            child: Text(
+                              'Next',
+                              style: GoogleFonts.inter(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.1,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _TrustBadge extends StatelessWidget {
-  const _TrustBadge({
-    required this.icon,
-    required this.label,
+/// Small violet dot positioned on an orbital path around the center.
+class _OrbitDot extends StatelessWidget {
+  const _OrbitDot({
+    required this.radius,
+    required this.angle,
+    required this.size,
+    required this.opacity,
   });
 
-  final IconData icon;
-  final String label;
+  final double radius;
+  final double angle;
+  final double size;
+  final double opacity;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.primaryTint,
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: AppColors.border),
+    return Transform.translate(
+      offset: Offset(
+        radius * math.cos(angle),
+        radius * math.sin(angle),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: AppColors.primaryDeep),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primaryDeep,
-            ),
-          ),
-        ],
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: const Color(0xFFA783D4).withValues(alpha: opacity),
+          shape: BoxShape.circle,
+        ),
       ),
     );
   }
+}
+
+/// Draws two thin, counter-rotating protective arcs around the logo badge.
+class _PrivacyOrbitPainter extends CustomPainter {
+  _PrivacyOrbitPainter({
+    required this.angle,
+    required this.color,
+  });
+
+  final double angle;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+
+    // Outer thin orbital arcs (clockwise).
+    final outerRect = Rect.fromCircle(center: center, radius: 108);
+    final outerPaint = Paint()
+      ..color = color.withValues(alpha: 0.24)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawArc(outerRect, angle, math.pi * 0.55, false, outerPaint);
+    canvas.drawArc(
+      outerRect,
+      angle + math.pi,
+      math.pi * 0.55,
+      false,
+      outerPaint,
+    );
+
+    // Inner delicate orbital arcs (counter-clockwise).
+    final innerRect = Rect.fromCircle(center: center, radius: 88);
+    final innerPaint = Paint()
+      ..color = color.withValues(alpha: 0.36)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawArc(innerRect, -angle * 1.4, math.pi * 0.42, false, innerPaint);
+    canvas.drawArc(
+      innerRect,
+      -angle * 1.4 + math.pi,
+      math.pi * 0.42,
+      false,
+      innerPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _PrivacyOrbitPainter oldDelegate) =>
+      oldDelegate.angle != angle;
 }
