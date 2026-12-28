@@ -142,14 +142,34 @@ void main() {
       findsOneWidget,
     );
 
-    // Delete the first checklist item via its delete button and verify removal + Undo.
-    await tester.tap(find.byTooltip('Delete item').first);
+    // Enter multi-delete mode via "- Del" button beside "+ Add", select items
+    // across Birth Plan and Hospital Bag, and confirm deletion in the dialog.
+    await tester.tap(find.text('Del'));
     await tester.pumpAndSettle();
+
+    // All 3 categories are now visible in one scrollable list.
+    await tester.tap(find.text('Discuss delivery preferences with OB-GYN'));
+    await tester.pumpAndSettle();
+
+    final hospitalBagItem =
+        find.text('Prenatal records, lab reports & ID folder');
+    await tester.ensureVisible(hospitalBagItem);
+    await tester.tap(hospitalBagItem);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Delete (2)'), findsOneWidget);
+    await tester.tap(find.text('Delete (2)'));
+    await tester.pumpAndSettle();
+
+    // Confirmation dialog shows cross-category breakdown.
+    expect(find.text('Delete 2 items?'), findsOneWidget);
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
     expect(
       find.text('Discuss delivery preferences with OB-GYN'),
       findsNothing,
     );
-    expect(find.text('Undo'), findsOneWidget);
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
