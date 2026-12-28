@@ -87,8 +87,8 @@ class _WeightScreenState extends State<WeightScreen> {
 
   void _onNext() {
     widget.data.weightKg = _currentKg();
-    Navigator.of(context).pushReplacement(
-      buildOnboardingRoute(const SignupScreen()),
+    Navigator.of(context).push(
+      buildOnboardingRoute(SignupScreen(data: widget.data)),
     );
   }
 

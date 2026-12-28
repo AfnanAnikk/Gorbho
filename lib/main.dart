@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'models/app_state.dart';
 import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -13,13 +14,18 @@ class GorbhoApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Gorbho',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
-      home: const SplashScreen(),
+    return ListenableBuilder(
+      listenable: AppState.instance,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'Gorbho',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: AppState.instance.themeMode,
+          home: const SplashScreen(),
+        );
+      },
     );
   }
 }

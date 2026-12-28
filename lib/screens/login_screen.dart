@@ -2,13 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../models/app_state.dart';
+import '../models/onboarding_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/minimal_eye_icon.dart';
+import '../widgets/onboarding_chrome.dart';
+import 'forgot_password_screen.dart';
+import 'main/main_shell_screen.dart';
+import 'privacy_notice_screen.dart';
 import 'signup_screen.dart';
 
 /// Clean, modern Log in screen separated from Sign up (Light + Dark).
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({
+    super.key,
+    this.data,
+  });
+
+  final OnboardingData? data;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -29,33 +40,41 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _showMessage(String message) {
-    final palette = AppPalette.of(context);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            message,
-            style: GoogleFonts.inter(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w400,
-              color: palette.isDark ? palette.background : Colors.white,
-            ),
-          ),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: palette.textPrimary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      );
+  void _enterMainApp() {
+    Navigator.of(context).pushAndRemoveUntil(
+      buildOnboardingRoute(const MainShellScreen()),
+      (route) => false,
+    );
   }
 
   void _onLogin() {
     if (_formKey.currentState?.validate() ?? false) {
-      _showMessage('Log in UI ready — connect auth next!');
+      FocusScope.of(context).unfocus();
+      AppState.instance.completeAuth(
+        email: _emailController.text.trim(),
+        provider: 'Email',
+        onboardingData: widget.data,
+      );
+      _enterMainApp();
     }
+  }
+
+  void _onSocialLogin(String provider, String email) {
+    FocusScope.of(context).unfocus();
+    AppState.instance.completeAuth(
+      email: email,
+      provider: provider,
+      onboardingData: widget.data,
+    );
+    _enterMainApp();
+  }
+
+  void _goToForgotPassword() {
+    Navigator.of(context).push(
+      buildOnboardingRoute(
+        ForgotPasswordScreen(initialEmail: _emailController.text.trim()),
+      ),
+    );
   }
 
   void _goToSignup() {
@@ -63,7 +82,7 @@ class _LoginScreenState extends State<LoginScreen> {
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 380),
         pageBuilder: (context, animation, secondaryAnimation) =>
-            const SignupScreen(),
+            SignupScreen(data: widget.data),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return FadeTransition(
             opacity: CurvedAnimation(
@@ -241,8 +260,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             fit: BoxFit.contain,
                           ),
                           label: 'Continue with Google',
-                          onTap: () => _showMessage(
-                            'Google log in coming soon',
+                          onTap: () => _onSocialLogin(
+                            'Google',
+                            'nusrat.google@gorbho.app',
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -254,8 +274,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             fit: BoxFit.contain,
                           ),
                           label: 'Continue with Facebook',
-                          onTap: () => _showMessage(
-                            'Facebook log in coming soon',
+                          onTap: () => _onSocialLogin(
+                            'Facebook',
+                            'nusrat.fb@gorbho.app',
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -274,8 +295,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 : Colors.white,
                           ),
                           label: 'Continue with Apple',
-                          onTap: () => _showMessage(
-                            'Apple log in coming soon',
+                          onTap: () => _onSocialLogin(
+                            'Apple',
+                            'nusrat.apple@gorbho.app',
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -405,62 +427,71 @@ class _LoginScreenState extends State<LoginScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            GestureDetector(
-                              onTap: () => setState(
-                                () => _rememberMe = !_rememberMe,
-                              ),
-                              behavior: HitTestBehavior.opaque,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  SizedBox(
-                                    width: 22,
-                                    height: 22,
-                                    child: Checkbox(
-                                      value: _rememberMe,
-                                      activeColor: palette.brandPurple,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(5),
-                                      ),
-                                      side: BorderSide(
-                                        color: palette.border,
-                                        width: 1.4,
-                                      ),
-                                      onChanged: (val) => setState(
-                                        () => _rememberMe = val ?? false,
+                            Flexible(
+                              child: GestureDetector(
+                                onTap: () => setState(
+                                  () => _rememberMe = !_rememberMe,
+                                ),
+                                behavior: HitTestBehavior.opaque,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: Checkbox(
+                                        value: _rememberMe,
+                                        activeColor: palette.brandPurple,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(5),
+                                        ),
+                                        side: BorderSide(
+                                          color: palette.border,
+                                          width: 1.4,
+                                        ),
+                                        onChanged: (val) => setState(
+                                          () => _rememberMe = val ?? false,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    'Remember me',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w400,
-                                      color: palette.textMid,
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(
+                                        'Remember me',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.inter(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w400,
+                                          color: palette.textMid,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
-                            TextButton(
-                              onPressed: () => _showMessage(
-                                'Password reset flow coming soon',
-                              ),
-                              style: TextButton.styleFrom(
-                                foregroundColor: palette.linkPurple,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 4,
-                                  vertical: 2,
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: TextButton(
+                                onPressed: _goToForgotPassword,
+                                style: TextButton.styleFrom(
+                                  foregroundColor: palette.linkPurple,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                    vertical: 2,
+                                  ),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                minimumSize: Size.zero,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              child: Text(
-                                'Forgot password?',
-                                style: GoogleFonts.inter(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w500,
+                                child: Text(
+                                  'Forgot password?',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
                               ),
                             ),
@@ -491,8 +522,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 14),
 
                         // Switch to Sign Up page.
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
                               "Don't have an account? ",
@@ -518,34 +550,47 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 14),
 
                         // Finalized privacy footer.
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.lock_rounded,
-                              size: 13,
-                              color: palette.brandPurple.withValues(alpha: 0.9),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Private & protected by',
-                              style: GoogleFonts.inter(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w400,
-                                color: palette.textSecondary
-                                    .withValues(alpha: 0.8),
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.of(context).push(
+                              buildOnboardingRoute(
+                                const PrivacyNoticeScreen(),
                               ),
-                            ),
-                            Transform.translate(
-                              offset: const Offset(-12, 0),
-                              child: Image.asset(
-                                'assets/images/Gorbho_English_Font.png',
-                                height: 50,
-                                fit: BoxFit.contain,
-                                color: palette.brandPurple,
+                            );
+                          },
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.lock_rounded,
+                                size: 13,
+                                color:
+                                    palette.brandPurple.withValues(alpha: 0.9),
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  'Private & protected by',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w400,
+                                    color: palette.textSecondary
+                                        .withValues(alpha: 0.8),
+                                  ),
+                                ),
+                              ),
+                              Transform.translate(
+                                offset: const Offset(-12, 0),
+                                child: Image.asset(
+                                  'assets/images/Gorbho_English_Font.png',
+                                  height: 50,
+                                  fit: BoxFit.contain,
+                                  color: palette.brandPurple,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),

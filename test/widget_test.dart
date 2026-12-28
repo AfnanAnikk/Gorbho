@@ -1,34 +1,145 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:gorbho/main.dart';
+import 'package:gorbho/models/delivery_assessment.dart';
+import 'package:gorbho/screens/login_screen.dart';
 
 void main() {
-  testWidgets('Splash -> Privacy -> Login flow renders expected copy', (
+  setUpAll(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+  });
+
+  test('DeliveryPredictionEngine differentiates low-risk vs high-risk profiles', () {
+    final lowRisk = DeliveryPredictionEngine.evaluate(
+      const DeliveryAssessmentInput(
+        maternalAge: 26,
+        heightCm: 162,
+        weightKg: 60,
+        gestationalWeek: 37,
+        previousBirths: 1,
+        priorCSections: 0,
+        systolicBp: 116,
+        diastolicBp: 74,
+        fastingSugarMgDl: 88,
+        presentation: FetalPresentation.cephalic,
+        riskFactors: {},
+      ),
+    );
+
+    final highRisk = DeliveryPredictionEngine.evaluate(
+      const DeliveryAssessmentInput(
+        maternalAge: 36,
+        heightCm: 158,
+        weightKg: 78,
+        gestationalWeek: 38,
+        previousBirths: 2,
+        priorCSections: 2,
+        systolicBp: 148,
+        diastolicBp: 94,
+        fastingSugarMgDl: 112,
+        presentation: FetalPresentation.breech,
+        riskFactors: {'placenta_previa'},
+      ),
+    );
+
+    expect(lowRisk.tier, DeliveryOutlookTier.normalLikely);
+    expect(lowRisk.normalPercent, greaterThan(65));
+    expect(highRisk.tier, DeliveryOutlookTier.cSectionLikely);
+    expect(highRisk.cSectionPercent, greaterThan(75));
+  });
+
+  testWidgets('Splash -> Privacy -> Goals onboarding flow renders cleanly', (
     WidgetTester tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(430, 932));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
     await tester.pumpWidget(const GorbhoApp());
 
-    // Advance past the splash animation so the brand name appears.
-    await tester.pump(const Duration(milliseconds: 1700));
-    expect(find.text('Gorbho'), findsOneWidget);
-
-    // Advance past the splash timer to transition to the privacy screen.
-    await tester.pump(const Duration(milliseconds: 1500));
-    await tester.pumpAndSettle();
+    // Advance past the 2.8s splash timer + 700ms fade transition to PrivacyScreen.
+    await tester.pump(const Duration(milliseconds: 2900));
+    await tester.pump(const Duration(milliseconds: 800));
 
     expect(find.text('Your data is private'), findsOneWidget);
     expect(
       find.text(
-        'Your information is protected, and whatever you share stays with you',
+        'Your information is protected, and whatever you share stays with you.',
       ),
       findsOneWidget,
     );
     expect(find.text('Next'), findsOneWidget);
 
-    // Tap Next to move to the Login screen.
+    // Tap Next to move to GoalsScreen (Step 1 of onboarding).
     await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(find.text('What are your goals?'), findsOneWidget);
+    expect(
+      find.text('Get a second opinion on your delivery plan'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Login navigates to Forgot Password and into 5-tab MainShellScreen', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(430, 932));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: LoginScreen(),
+      ),
+    );
 
     expect(find.text('Welcome back'), findsOneWidget);
-    expect(find.text('Sign In'), findsWidgets);
+
+    // Open Forgot Password flow and return.
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset password'), findsOneWidget);
+
+    await tester.tap(find.text('Back to Log in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+
+    // Sign in via Google button into MainShellScreen.
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Delivery Plan Second Opinion'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Delivery'), findsOneWidget);
+    expect(find.text('Vitals'), findsOneWidget);
+    expect(find.text('Care'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
+
+    // Open the Delivery Plan Outlook report from Home.
+    await tester.tap(find.text('View report'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delivery Plan Outlook'), findsOneWidget);
+    expect(find.text('Questions for your OB-GYN'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+
+    // Switch through all 5 bottom navigation tabs.
+    await tester.tap(find.text('Delivery'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delivery Plan Check'), findsOneWidget);
+
+    await tester.tap(find.text('Vitals'));
+    await tester.pumpAndSettle();
+    expect(find.text('Vitals & Health'), findsOneWidget);
+
+    await tester.tap(find.text('Care'));
+    await tester.pumpAndSettle();
+    expect(find.text('Prep & Care'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your maternal goals'), findsOneWidget);
   });
 }

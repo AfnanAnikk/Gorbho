@@ -18,8 +18,6 @@ class PrivacyScreen extends StatefulWidget {
 class _PrivacyScreenState extends State<PrivacyScreen>
     with TickerProviderStateMixin {
   static const Color _brandPurple = Color(0xFFA783D4);
-  static const Color _textPrimary = Color(0xFF1A1625);
-  static const Color _textSecondary = Color(0xFF6B6578);
 
   late final AnimationController _contentController;
   late final AnimationController _orbitController;
@@ -352,13 +350,16 @@ class _PrivacyScreenState extends State<PrivacyScreen>
                               color: _brandPurple.withValues(alpha: 0.85),
                             ),
                             const SizedBox(width: 6),
-                            Text(
-                              'Never collected. Always yours.',
-                              style: GoogleFonts.inter(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w400,
-                                color: palette.textSecondary
-                                    .withValues(alpha: 0.85),
+                            Flexible(
+                              child: Text(
+                                'Never collected. Always yours.',
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.inter(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w400,
+                                  color: palette.textSecondary
+                                      .withValues(alpha: 0.85),
+                                ),
                               ),
                             ),
                           ],

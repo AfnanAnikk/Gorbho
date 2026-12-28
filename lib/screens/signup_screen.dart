@@ -2,13 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../models/app_state.dart';
+import '../models/onboarding_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/minimal_eye_icon.dart';
+import '../widgets/onboarding_chrome.dart';
 import 'login_screen.dart';
+import 'main/main_shell_screen.dart';
+import 'privacy_notice_screen.dart';
 
 /// Clean, modern Sign up screen reached after finishing onboarding (Light + Dark).
 class SignupScreen extends StatefulWidget {
-  const SignupScreen({super.key});
+  const SignupScreen({
+    super.key,
+    this.data,
+  });
+
+  final OnboardingData? data;
 
   @override
   State<SignupScreen> createState() => _SignupScreenState();
@@ -30,33 +40,37 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
-  void _showMessage(String message) {
-    final palette = AppPalette.of(context);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            message,
-            style: GoogleFonts.inter(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w400,
-              color: palette.isDark ? palette.background : Colors.white,
-            ),
-          ),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: palette.textPrimary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      );
+  void _enterMainApp() {
+    Navigator.of(context).pushAndRemoveUntil(
+      buildOnboardingRoute(const MainShellScreen()),
+      (route) => false,
+    );
   }
 
   void _onSignup() {
     if (_formKey.currentState?.validate() ?? false) {
-      _showMessage('Sign up UI ready — connect auth next!');
+      FocusScope.of(context).unfocus();
+      AppState.instance.completeAuth(
+        fullName: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        provider: 'Email',
+        onboardingData: widget.data,
+      );
+      _enterMainApp();
     }
+  }
+
+  void _onSocialSignup(String provider, String email) {
+    FocusScope.of(context).unfocus();
+    AppState.instance.completeAuth(
+      fullName: _nameController.text.trim().isNotEmpty
+          ? _nameController.text.trim()
+          : null,
+      email: email,
+      provider: provider,
+      onboardingData: widget.data,
+    );
+    _enterMainApp();
   }
 
   void _goToLogin() {
@@ -64,7 +78,7 @@ class _SignupScreenState extends State<SignupScreen> {
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 380),
         pageBuilder: (context, animation, secondaryAnimation) =>
-            const LoginScreen(),
+            LoginScreen(data: widget.data),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return FadeTransition(
             opacity: CurvedAnimation(
@@ -242,8 +256,9 @@ class _SignupScreenState extends State<SignupScreen> {
                             fit: BoxFit.contain,
                           ),
                           label: 'Continue with Google',
-                          onTap: () => _showMessage(
-                            'Google sign-up coming soon',
+                          onTap: () => _onSocialSignup(
+                            'Google',
+                            'nusrat.google@gorbho.app',
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -255,8 +270,9 @@ class _SignupScreenState extends State<SignupScreen> {
                             fit: BoxFit.contain,
                           ),
                           label: 'Continue with Facebook',
-                          onTap: () => _showMessage(
-                            'Facebook sign-up coming soon',
+                          onTap: () => _onSocialSignup(
+                            'Facebook',
+                            'nusrat.fb@gorbho.app',
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -275,8 +291,9 @@ class _SignupScreenState extends State<SignupScreen> {
                                 : Colors.white,
                           ),
                           label: 'Continue with Apple',
-                          onTap: () => _showMessage(
-                            'Apple sign-up coming soon',
+                          onTap: () => _onSocialSignup(
+                            'Apple',
+                            'nusrat.apple@gorbho.app',
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -455,8 +472,9 @@ class _SignupScreenState extends State<SignupScreen> {
                         ),
                         const SizedBox(height: 12),
 
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
                               'Already have an account? ',
@@ -482,34 +500,47 @@ class _SignupScreenState extends State<SignupScreen> {
                         const SizedBox(height: 10),
 
                         // Finalized privacy footer.
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.lock_rounded,
-                              size: 13,
-                              color: palette.brandPurple.withValues(alpha: 0.9),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Private & protected by',
-                              style: GoogleFonts.inter(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w400,
-                                color: palette.textSecondary
-                                    .withValues(alpha: 0.8),
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.of(context).push(
+                              buildOnboardingRoute(
+                                const PrivacyNoticeScreen(),
                               ),
-                            ),
-                            Transform.translate(
-                              offset: const Offset(-12, 0),
-                              child: Image.asset(
-                                'assets/images/Gorbho_English_Font.png',
-                                height: 50,
-                                fit: BoxFit.contain,
-                                color: palette.brandPurple,
+                            );
+                          },
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.lock_rounded,
+                                size: 13,
+                                color:
+                                    palette.brandPurple.withValues(alpha: 0.9),
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  'Private & protected by',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w400,
+                                    color: palette.textSecondary
+                                        .withValues(alpha: 0.8),
+                                  ),
+                                ),
+                              ),
+                              Transform.translate(
+                                offset: const Offset(-12, 0),
+                                child: Image.asset(
+                                  'assets/images/Gorbho_English_Font.png',
+                                  height: 50,
+                                  fit: BoxFit.contain,
+                                  color: palette.brandPurple,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
