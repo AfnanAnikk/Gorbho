@@ -812,14 +812,21 @@ class _StepperRow extends StatelessWidget {
           onTap: onDecrement,
         ),
         SizedBox(
-          width: 96,
-          child: Text(
-            valueText,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.outfit(
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-              color: palette.textPrimary,
+          width: 106,
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                valueText,
+                maxLines: 1,
+                softWrap: false,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.outfit(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                  color: palette.textPrimary,
+                ),
+              ),
             ),
           ),
         ),

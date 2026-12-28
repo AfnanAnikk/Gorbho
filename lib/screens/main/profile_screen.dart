@@ -332,7 +332,7 @@ class ProfileScreen extends StatelessWidget {
                       // Baseline metrics strip
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
+                          horizontal: 10,
                           vertical: 16,
                         ),
                         decoration: BoxDecoration(
@@ -350,21 +350,25 @@ class ProfileScreen extends StatelessWidget {
                         child: Row(
                           children: [
                             _StatColumn(
+                              flex: 2,
                               label: 'Week',
                               value: '${state.gestationalWeek}',
                             ),
                             _VerticalDivider(color: palette.border),
                             _StatColumn(
+                              flex: 2,
                               label: 'Age',
                               value: '${state.maternalAge}',
                             ),
                             _VerticalDivider(color: palette.border),
                             _StatColumn(
+                              flex: 3,
                               label: 'Height',
                               value: state.formattedHeight,
                             ),
                             _VerticalDivider(color: palette.border),
                             _StatColumn(
+                              flex: 4,
                               label: 'Weight',
                               value: state
                                   .formatWeight(state.onboarding.weightKg),
@@ -652,35 +656,48 @@ class _StatColumn extends StatelessWidget {
   const _StatColumn({
     required this.label,
     required this.value,
+    this.flex = 1,
   });
 
   final String label;
   final String value;
+  final int flex;
 
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
 
     return Expanded(
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: GoogleFonts.outfit(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: palette.textPrimary,
+      flex: flex,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Column(
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                maxLines: 1,
+                softWrap: false,
+                style: GoogleFonts.outfit(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: palette.textPrimary,
+                ),
+              ),
             ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: GoogleFonts.inter(
-              fontSize: 12,
-              color: palette.textSecondary,
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              softWrap: false,
+              style: GoogleFonts.inter(
+                fontSize: 12,
+                color: palette.textSecondary,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

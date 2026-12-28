@@ -522,6 +522,20 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  (int, PrepChecklistItem)? removeChecklistItem(String id) {
+    final idx = _checklist.indexWhere((item) => item.id == id);
+    if (idx < 0) return null;
+    final removed = _checklist.removeAt(idx);
+    notifyListeners();
+    return (idx, removed);
+  }
+
+  void restoreChecklistItem(int index, PrepChecklistItem item) {
+    final safeIndex = index.clamp(0, _checklist.length);
+    _checklist.insert(safeIndex, item);
+    notifyListeners();
+  }
+
   DeliveryPredictionResult runDeliveryAssessment({
     required int maternalAge,
     required int heightCm,

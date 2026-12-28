@@ -84,6 +84,43 @@ class _BirthPrepScreenState extends State<BirthPrepScreen> {
 
   int _categoryIndex = 0;
 
+  void _deleteChecklistItem(String id) {
+    final removedRecord = AppState.instance.removeChecklistItem(id);
+    if (removedRecord == null || !mounted) return;
+    final (removedIndex, removedItem) = removedRecord;
+    final palette = AppPalette.of(context);
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            'Removed "${removedItem.title}"',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.inter(
+              fontSize: 13.5,
+              color: palette.isDark ? palette.background : Colors.white,
+            ),
+          ),
+          action: SnackBarAction(
+            label: 'Undo',
+            textColor: palette.isDark
+                ? const Color(0xFF7D58B0)
+                : const Color(0xFFDCC8F8),
+            onPressed: () {
+              AppState.instance.restoreChecklistItem(removedIndex, removedItem);
+            },
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: palette.textPrimary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
+  }
+
   void _openAddItemSheet() {
     final titleCtrl = TextEditingController();
     String chosenCategory = _categories[_categoryIndex];
@@ -588,80 +625,135 @@ class _BirthPrepScreenState extends State<BirthPrepScreen> {
                       ),
                       const SizedBox(height: 14),
 
+                      if (visibleItems.isEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 22,
+                          ),
+                          decoration: BoxDecoration(
+                            color: palette.softSurface,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: palette.border),
+                          ),
+                          child: Text(
+                            'No items in $activeCategory — tap + Add above to create one.',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.inter(
+                              fontSize: 13.5,
+                              color: palette.textSecondary,
+                            ),
+                          ),
+                        ),
+
                       ...visibleItems.map((item) {
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 10),
-                          child: GestureDetector(
-                            onTap: () => state.toggleChecklistItem(item.id),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 180),
-                              padding: const EdgeInsets.all(15),
+                          child: Dismissible(
+                            key: ValueKey(item.id),
+                            direction: DismissDirection.endToStart,
+                            onDismissed: (_) => _deleteChecklistItem(item.id),
+                            background: Container(
+                              alignment: Alignment.centerRight,
+                              padding: const EdgeInsets.only(right: 20),
                               decoration: BoxDecoration(
-                                color: item.completed
-                                    ? (palette.isDark
-                                        ? const Color(0xFF282038)
-                                        : palette.fieldFill)
-                                    : palette.surface,
+                                color: Colors.red.shade400,
                                 borderRadius: BorderRadius.circular(18),
-                                border: Border.all(
-                                  color: item.completed
-                                      ? palette.brandPurple
-                                      : palette.border,
-                                  width: item.completed ? 1.4 : 1.0,
-                                ),
                               ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          item.title,
-                                          style: GoogleFonts.inter(
-                                            fontSize: 14.5,
-                                            fontWeight: FontWeight.w500,
-                                            color: palette.textPrimary,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 3),
-                                        Text(
-                                          item.subtitle,
-                                          style: GoogleFonts.inter(
-                                            fontSize: 12.5,
-                                            color: palette.textSecondary,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                              child: const Icon(
+                                Icons.delete_outline_rounded,
+                                color: Colors.white,
+                                size: 22,
+                              ),
+                            ),
+                            child: GestureDetector(
+                              onTap: () => state.toggleChecklistItem(item.id),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                padding:
+                                    const EdgeInsets.fromLTRB(15, 13, 10, 13),
+                                decoration: BoxDecoration(
+                                  color: item.completed
+                                      ? (palette.isDark
+                                          ? const Color(0xFF282038)
+                                          : palette.fieldFill)
+                                      : palette.surface,
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(
+                                    color: item.completed
+                                        ? palette.brandPurple
+                                        : palette.border,
+                                    width: item.completed ? 1.4 : 1.0,
                                   ),
-                                  const SizedBox(width: 12),
-                                  AnimatedContainer(
-                                    duration: const Duration(milliseconds: 180),
-                                    width: 22,
-                                    height: 22,
-                                    decoration: BoxDecoration(
-                                      color: item.completed
-                                          ? palette.brandPurple
-                                          : Colors.transparent,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: item.completed
-                                            ? palette.brandPurple
-                                            : palette.border,
-                                        width: 1.5,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            item.title,
+                                            style: GoogleFonts.inter(
+                                              fontSize: 14.5,
+                                              fontWeight: FontWeight.w500,
+                                              color: palette.textPrimary,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 3),
+                                          Text(
+                                            item.subtitle,
+                                            style: GoogleFonts.inter(
+                                              fontSize: 12.5,
+                                              color: palette.textSecondary,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                    child: item.completed
-                                        ? const Icon(
-                                            Icons.check_rounded,
-                                            size: 14,
-                                            color: Colors.white,
-                                          )
-                                        : null,
-                                  ),
-                                ],
+                                    const SizedBox(width: 8),
+                                    AnimatedContainer(
+                                      duration:
+                                          const Duration(milliseconds: 180),
+                                      width: 22,
+                                      height: 22,
+                                      decoration: BoxDecoration(
+                                        color: item.completed
+                                            ? palette.brandPurple
+                                            : Colors.transparent,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: item.completed
+                                              ? palette.brandPurple
+                                              : palette.border,
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                      child: item.completed
+                                          ? const Icon(
+                                              Icons.check_rounded,
+                                              size: 14,
+                                              color: Colors.white,
+                                            )
+                                          : null,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    IconButton(
+                                      tooltip: 'Delete item',
+                                      onPressed: () =>
+                                          _deleteChecklistItem(item.id),
+                                      visualDensity: VisualDensity.compact,
+                                      splashRadius: 18,
+                                      icon: Icon(
+                                        Icons.delete_outline_rounded,
+                                        size: 19,
+                                        color: palette.textSecondary
+                                            .withValues(alpha: 0.75),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),

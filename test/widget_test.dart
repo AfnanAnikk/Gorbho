@@ -137,9 +137,31 @@ void main() {
     await tester.tap(find.text('Care'));
     await tester.pumpAndSettle();
     expect(find.text('Prep & Care'), findsOneWidget);
+    expect(
+      find.text('Discuss delivery preferences with OB-GYN'),
+      findsOneWidget,
+    );
+
+    // Delete the first checklist item via its delete button and verify removal + Undo.
+    await tester.tap(find.byTooltip('Delete item').first);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Discuss delivery preferences with OB-GYN'),
+      findsNothing,
+    );
+    expect(find.text('Undo'), findsOneWidget);
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Your maternal goals'), findsOneWidget);
+
+    // Switch units to Imperial and verify "136.7 lbs" renders on a single line.
+    await tester.tap(find.text('Imperial'));
+    await tester.pumpAndSettle();
+    final imperialWeightFinder = find.text('136.7 lbs');
+    expect(imperialWeightFinder, findsOneWidget);
+    final weightText = tester.widget<Text>(imperialWeightFinder);
+    expect(weightText.maxLines, 1);
+    expect(weightText.softWrap, isFalse);
   });
 }

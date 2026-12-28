@@ -868,13 +868,19 @@ class _MetricTile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 3),
-            Text(
-              value,
-              style: GoogleFonts.outfit(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: palette.textPrimary,
-                letterSpacing: -0.3,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                maxLines: 1,
+                softWrap: false,
+                style: GoogleFonts.outfit(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: palette.textPrimary,
+                  letterSpacing: -0.3,
+                ),
               ),
             ),
             const SizedBox(height: 2),
