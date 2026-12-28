@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'privacy_screen.dart';
 
@@ -116,48 +117,72 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF4F386E) : _bgViolet;
+    final glowColor = isDark ? const Color(0xFF7B5BA8) : const Color(0xFFBC9EE3);
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: GestureDetector(
         onTap: _goToPrivacy,
         child: Scaffold(
-          backgroundColor: _bgViolet,
-          body: SafeArea(
-            child: Center(
-              child: Stack(
-                alignment: Alignment.center,
-                clipBehavior: Clip.none,
-                children: [
-                  FadeTransition(
-                    opacity: _logoOpacity,
-                    child: ScaleTransition(
-                      scale: _logoScale,
-                      child: Hero(
-                        tag: 'gorbho-logo',
-                        child: Image.asset(
-                          'assets/images/Gorbho_Logo2.png',
-                          width: 210,
-                          height: 210,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: -30,
-                    child: FadeTransition(
-                      opacity: _titleOpacity,
-                      child: SlideTransition(
-                        position: _titleSlide,
-                        child: Image.asset(
-                          'assets/images/Gorbho_English_Font.png',
-                          width: 160,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    ),
-                  ),
+          backgroundColor: bgColor,
+          body: Container(
+            width: double.infinity,
+            height: double.infinity,
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(0, -0.05),
+                radius: 0.95,
+                colors: [
+                  glowColor,
+                  bgColor,
                 ],
+              ),
+            ),
+            child: SafeArea(
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Stack(
+                      alignment: Alignment.center,
+                      clipBehavior: Clip.none,
+                      children: [
+                        FadeTransition(
+                          opacity: _logoOpacity,
+                          child: ScaleTransition(
+                            scale: _logoScale,
+                            child: Hero(
+                              tag: 'gorbho-logo',
+                              child: Image.asset(
+                                'assets/images/Gorbho_Logo2.png',
+                                width: 210,
+                                height: 210,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          bottom: -30,
+                          child: FadeTransition(
+                            opacity: _titleOpacity,
+                            child: SlideTransition(
+                              position: _titleSlide,
+                              child: Image.asset(
+                                'assets/images/Gorbho_English_Font.png',
+                                width: 160,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 36),
+                  ],
+                ),
               ),
             ),
           ),

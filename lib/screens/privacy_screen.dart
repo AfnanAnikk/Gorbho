@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../theme/app_theme.dart';
 import 'login_screen.dart';
+import 'onboarding/goals_screen.dart';
 
 class PrivacyScreen extends StatefulWidget {
   const PrivacyScreen({super.key});
@@ -71,6 +73,32 @@ class _PrivacyScreenState extends State<PrivacyScreen>
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 450),
         pageBuilder: (context, animation, secondaryAnimation) =>
+            const GoalsScreen(),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0.05, 0),
+                end: Offset.zero,
+              ).animate(curved),
+              child: child,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _openLoginDirect() {
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder(
+        transitionDuration: const Duration(milliseconds: 420),
+        pageBuilder: (context, animation, secondaryAnimation) =>
             const LoginScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           final curved = CurvedAnimation(
@@ -103,11 +131,15 @@ class _PrivacyScreenState extends State<PrivacyScreen>
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.sizeOf(context).height;
+    final palette = AppPalette.of(context);
+    final overlay = palette.isDark
+        ? SystemUiOverlayStyle.light
+        : SystemUiOverlayStyle.dark;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: overlay,
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: palette.background,
         body: Column(
           children: [
             // Top hero section with animated protective aura & orbital rings.
@@ -119,17 +151,50 @@ class _PrivacyScreenState extends State<PrivacyScreen>
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    _brandPurple.withValues(alpha: 0.28),
-                    _brandPurple.withValues(alpha: 0.10),
-                    Colors.white,
+                    palette.brandPurple
+                        .withValues(alpha: palette.isDark ? 0.24 : 0.28),
+                    palette.brandPurple
+                        .withValues(alpha: palette.isDark ? 0.08 : 0.10),
+                    palette.background,
                   ],
                   stops: const [0.0, 0.65, 1.0],
                 ),
               ),
               child: SafeArea(
                 bottom: false,
-                child: Center(
-                  child: SizedBox(
+                child: Stack(
+                  children: [
+                    Positioned(
+                      top: 8,
+                      right: 12,
+                      height: 44,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: _openLoginDirect,
+                          style: TextButton.styleFrom(
+                            foregroundColor: palette.textSecondary,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            'Log in',
+                            style: GoogleFonts.inter(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w400,
+                              color:
+                                  palette.textSecondary.withValues(alpha: 0.9),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Center(
+                      child: SizedBox(
                     width: 280,
                     height: 280,
                     child: AnimatedBuilder(
@@ -222,12 +287,13 @@ class _PrivacyScreenState extends State<PrivacyScreen>
                           child: Image.asset(
                             'assets/images/Gorbho_Logo2.png',
                             fit: BoxFit.contain,
-                    
                           ),
                         ),
                       ),
                     ),
-                  ),
+                    ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -253,7 +319,7 @@ class _PrivacyScreenState extends State<PrivacyScreen>
                                 style: GoogleFonts.outfit(
                                   fontSize: 36,
                                   fontWeight: FontWeight.w700,
-                                  color: _textPrimary,
+                                  color: palette.textPrimary,
                                   letterSpacing: -1.0,
                                   height: 1.12,
                                 ),
@@ -265,7 +331,7 @@ class _PrivacyScreenState extends State<PrivacyScreen>
                                 style: GoogleFonts.inter(
                                   fontSize: 15.5,
                                   fontWeight: FontWeight.w400,
-                                  color: _textSecondary,
+                                  color: palette.textSecondary,
                                   height: 1.55,
                                   letterSpacing: -0.1,
                                 ),
@@ -274,12 +340,46 @@ class _PrivacyScreenState extends State<PrivacyScreen>
                           ),
                         ),
                       ),
-                      const SizedBox(height: 40),
+                      const SizedBox(height: 24),
                       FadeTransition(
                         opacity: _fadeIn,
-                        child: SizedBox(
-                          width: 156,
-                          height: 46,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.lock_outline_rounded,
+                              size: 14,
+                              color: _brandPurple.withValues(alpha: 0.85),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Never collected. Always yours.',
+                              style: GoogleFonts.inter(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w400,
+                                color: palette.textSecondary
+                                    .withValues(alpha: 0.85),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 26),
+                      FadeTransition(
+                        opacity: _fadeIn,
+                        child: Container(
+                          width: 180,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(24),
+                            boxShadow: [
+                              BoxShadow(
+                                color: _brandPurple.withValues(alpha: 0.28),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                          ),
                           child: ElevatedButton(
                             onPressed: _goToLogin,
                             style: ElevatedButton.styleFrom(
@@ -291,8 +391,8 @@ class _PrivacyScreenState extends State<PrivacyScreen>
                             child: Text(
                               'Next',
                               style: GoogleFonts.inter(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w500,
                                 letterSpacing: 0.1,
                               ),
                             ),
