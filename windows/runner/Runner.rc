@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.gorbho" "\0"
-            VALUE "FileDescription", "gorbho" "\0"
+            VALUE "FileDescription", "Gorbho" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "gorbho" "\0"
+            VALUE "InternalName", "Gorbho" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.gorbho. All rights reserved." "\0"
             VALUE "OriginalFilename", "gorbho.exe" "\0"
-            VALUE "ProductName", "gorbho" "\0"
+            VALUE "ProductName", "Gorbho" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
