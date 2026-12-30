@@ -1,0 +1,243 @@
+{
+  "inputs": [
+    "maternal_age",
+    "height_cm",
+    "bmi",
+    "prior_live_births",
+    "months_since_last_live_birth",
+    "previous_preterm_birth",
+    "infertility_treatment",
+    "smoker",
+    "diabetes_pre",
+    "diabetes_gestational",
+    "hypertension_pre",
+    "hypertension_gestational",
+    "efw_proxy_g"
+  ],
+  "indian_usa_correction_OFF": {
+    "slope": 1.0287208522347788,
+    "intercept": 0.2460473084990654
+  },
+  "models": {
+    "path_A_full": {
+      "cols": [
+        "maternal_age",
+        "height_cm",
+        "bmi",
+        "prior_live_births",
+        "months_since_last_live_birth",
+        "previous_preterm_birth",
+        "infertility_treatment",
+        "smoker",
+        "diabetes_pre",
+        "diabetes_gestational",
+        "hypertension_pre",
+        "hypertension_gestational",
+        "efw_proxy_g"
+      ],
+      "slope": 1.002139550541973,
+      "intercept": -0.0028570089413456155
+    },
+    "path_A_no_weight": {
+      "cols": [
+        "maternal_age",
+        "height_cm",
+        "bmi",
+        "prior_live_births",
+        "months_since_last_live_birth",
+        "previous_preterm_birth",
+        "infertility_treatment",
+        "smoker",
+        "diabetes_pre",
+        "diabetes_gestational",
+        "hypertension_pre",
+        "hypertension_gestational"
+      ],
+      "slope": 1.0014544825502836,
+      "intercept": -0.004886964715863135
+    },
+    "path_A_no_bmi": {
+      "cols": [
+        "maternal_age",
+        "height_cm",
+        "prior_live_births",
+        "months_since_last_live_birth",
+        "previous_preterm_birth",
+        "infertility_treatment",
+        "smoker",
+        "diabetes_pre",
+        "diabetes_gestational",
+        "hypertension_pre",
+        "hypertension_gestational",
+        "efw_proxy_g"
+      ],
+      "slope": 1.0049620682227978,
+      "intercept": 0.0009670788580110005
+    },
+    "path_A_no_weight_no_bmi": {
+      "cols": [
+        "maternal_age",
+        "height_cm",
+        "prior_live_births",
+        "months_since_last_live_birth",
+        "previous_preterm_birth",
+        "infertility_treatment",
+        "smoker",
+        "diabetes_pre",
+        "diabetes_gestational",
+        "hypertension_pre",
+        "hypertension_gestational"
+      ],
+      "slope": 0.9957641587982432,
+      "intercept": -0.015456491895236525
+    },
+    "path_B_full": {
+      "cols": [
+        "maternal_age",
+        "height_cm",
+        "bmi",
+        "prior_live_births",
+        "months_since_last_live_birth",
+        "previous_preterm_birth",
+        "infertility_treatment",
+        "smoker",
+        "diabetes_pre",
+        "diabetes_gestational",
+        "hypertension_pre",
+        "hypertension_gestational",
+        "efw_proxy_g"
+      ],
+      "slope": 1.0187359893581853,
+      "intercept": 0.04627145833381644
+    },
+    "path_B_no_weight": {
+      "cols": [
+        "maternal_age",
+        "height_cm",
+        "bmi",
+        "prior_live_births",
+        "months_since_last_live_birth",
+        "previous_preterm_birth",
+        "infertility_treatment",
+        "smoker",
+        "diabetes_pre",
+        "diabetes_gestational",
+        "hypertension_pre",
+        "hypertension_gestational"
+      ],
+      "slope": 1.0315136004332943,
+      "intercept": 0.05523747424170565
+    },
+    "path_B_no_bmi": {
+      "cols": [
+        "maternal_age",
+        "height_cm",
+        "prior_live_births",
+        "months_since_last_live_birth",
+        "previous_preterm_birth",
+        "infertility_treatment",
+        "smoker",
+        "diabetes_pre",
+        "diabetes_gestational",
+        "hypertension_pre",
+        "hypertension_gestational",
+        "efw_proxy_g"
+      ],
+      "slope": 1.0171279529810269,
+      "intercept": 0.04178141063083163
+    },
+    "path_B_no_weight_no_bmi": {
+      "cols": [
+        "maternal_age",
+        "height_cm",
+        "prior_live_births",
+        "months_since_last_live_birth",
+        "previous_preterm_birth",
+        "infertility_treatment",
+        "smoker",
+        "diabetes_pre",
+        "diabetes_gestational",
+        "hypertension_pre",
+        "hypertension_gestational"
+      ],
+      "slope": 1.0060146370691208,
+      "intercept": 0.026419852570458476
+    },
+    "path_C_full": {
+      "cols": [
+        "maternal_age",
+        "height_cm",
+        "bmi",
+        "prior_live_births",
+        "months_since_last_live_birth",
+        "previous_preterm_birth",
+        "infertility_treatment",
+        "smoker",
+        "diabetes_pre",
+        "diabetes_gestational",
+        "hypertension_pre",
+        "hypertension_gestational",
+        "efw_proxy_g",
+        "prior_csections"
+      ],
+      "slope": 1.0117831363016154,
+      "intercept": -0.0025622852079985434
+    },
+    "path_C_no_weight": {
+      "cols": [
+        "maternal_age",
+        "height_cm",
+        "bmi",
+        "prior_live_births",
+        "months_since_last_live_birth",
+        "previous_preterm_birth",
+        "infertility_treatment",
+        "smoker",
+        "diabetes_pre",
+        "diabetes_gestational",
+        "hypertension_pre",
+        "hypertension_gestational",
+        "prior_csections"
+      ],
+      "slope": 1.0077292157805504,
+      "intercept": -0.00724713028091064
+    },
+    "path_C_no_bmi": {
+      "cols": [
+        "maternal_age",
+        "height_cm",
+        "prior_live_births",
+        "months_since_last_live_birth",
+        "previous_preterm_birth",
+        "infertility_treatment",
+        "smoker",
+        "diabetes_pre",
+        "diabetes_gestational",
+        "hypertension_pre",
+        "hypertension_gestational",
+        "efw_proxy_g",
+        "prior_csections"
+      ],
+      "slope": 1.0076819483527766,
+      "intercept": -0.006918614467700429
+    },
+    "path_C_no_weight_no_bmi": {
+      "cols": [
+        "maternal_age",
+        "height_cm",
+        "prior_live_births",
+        "months_since_last_live_birth",
+        "previous_preterm_birth",
+        "infertility_treatment",
+        "smoker",
+        "diabetes_pre",
+        "diabetes_gestational",
+        "hypertension_pre",
+        "hypertension_gestational",
+        "prior_csections"
+      ],
+      "slope": 1.0154604649542547,
+      "intercept": 0.004617016936114231
+    }
+  }
+}

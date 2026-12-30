@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../services/lightgbm_engine.dart';
+
 enum FetalPresentation {
   cephalic('Cephalic (Head-down)', 'Optimal position for vaginal birth'),
   breech('Breech', 'Feet or bottom positioned first'),
@@ -478,5 +480,97 @@ class DeliveryPredictionEngine {
       doctorQuestions: questions,
       evaluatedAt: DateTime.now(),
     );
+  }
+
+  /// Evaluates [input] using the real on-device LightGBM v4 models
+  /// (`assets/models/path_{A,B,C}_*.txt`) calibrated with `model_info.json`.
+  ///
+  /// Strict anatomical/obstetric hard indications not present in the tabular
+  /// training features (placenta previa, transverse/breech lie, 2+ prior CS)
+  /// keep a conservative clinical safety floor so they are never under-called.
+  static Future<DeliveryPredictionResult> evaluateWithModel(
+    DeliveryAssessmentInput input, {
+    double? efwGrams,
+    bool inductionBooked = false,
+  }) async {
+    final baseline = evaluate(input);
+
+    final features = <String, double?>{
+      'maternal_age': input.maternalAge.toDouble(),
+      'height_cm': input.heightCm > 0 ? input.heightCm.toDouble() : null,
+      'bmi': input.bmi > 0 ? input.bmi : null,
+      'prior_live_births': input.previousBirths.toDouble(),
+      'months_since_last_live_birth': null,
+      'previous_preterm_birth': 0.0,
+      'infertility_treatment': 0.0,
+      'smoker': 0.0,
+      'diabetes_pre': input.fastingSugarMgDl >= 126 ? 1.0 : 0.0,
+      'diabetes_gestational':
+          input.riskFactors.contains('gestational_diabetes') ||
+                  (input.fastingSugarMgDl >= 95 && input.fastingSugarMgDl < 126)
+              ? 1.0
+              : 0.0,
+      'hypertension_pre': 0.0,
+      'hypertension_gestational':
+          input.riskFactors.contains('preeclampsia_htn') ||
+                  input.systolicBp >= 140 ||
+                  input.diastolicBp >= 90
+              ? 1.0
+              : 0.0,
+      'efw_proxy_g': efwGrams,
+      'prior_csections': input.priorCSections.toDouble(),
+    };
+
+    try {
+      final lgbm = await LightGbmEngine.instance.predict(
+        features: features,
+        priorCSections: input.priorCSections,
+        inductionBooked: inductionBooked,
+      );
+
+      var prob = lgbm.probability.clamp(0.02, 0.96);
+
+      // Clinical safety guardrail for strict indications outside tabular features.
+      final hasHardIndication = input.priorCSections >= 2 ||
+          input.presentation == FetalPresentation.transverse ||
+          input.riskFactors.contains('placenta_previa');
+      if (hasHardIndication && prob < baseline.cSectionProbability) {
+        prob = baseline.cSectionProbability;
+      }
+
+      final DeliveryOutlookTier tier;
+      final String headline;
+      final String summary;
+
+      if (prob < 0.36) {
+        tier = DeliveryOutlookTier.normalLikely;
+        headline = 'Normal delivery looks well-supported';
+        summary =
+            'Based on your on-device model (${lgbm.modelKey}), your profile shows low baseline operative risk markers.';
+      } else if (prob < 0.64) {
+        tier = DeliveryOutlookTier.balancedReview;
+        headline = 'Balanced outlook — discuss both paths';
+        summary =
+            'Based on your on-device model (${lgbm.modelKey}), both a monitored trial of labor and a planned C-section should be reviewed with your OB-GYN.';
+      } else {
+        tier = DeliveryOutlookTier.cSectionLikely;
+        headline = 'A planned C-section may fit safest';
+        summary =
+            'Based on your on-device model (${lgbm.modelKey}) and clinical profile, elevated indicators point toward preparing for a C-section-capable facility.';
+      }
+
+      return DeliveryPredictionResult(
+        input: input,
+        cSectionProbability: prob,
+        tier: tier,
+        headline: headline,
+        summary: summary,
+        factors: baseline.factors,
+        doctorQuestions: baseline.doctorQuestions,
+        evaluatedAt: DateTime.now(),
+      );
+    } catch (_) {
+      return baseline;
+    }
   }
 }

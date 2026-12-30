@@ -576,4 +576,50 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     return result;
   }
+
+  /// Async delivery assessment backed by the on-device LightGBM v4 models.
+  Future<DeliveryPredictionResult> evaluateDeliveryWithModel({
+    required int maternalAge,
+    required int heightCm,
+    required double weightKg,
+    required int previousBirths,
+    required int priorCSections,
+    required int systolicBp,
+    required int diastolicBp,
+    required int fastingSugarMgDl,
+    required FetalPresentation presentation,
+    required Set<String> riskFactors,
+    double? efwGrams,
+    bool inductionBooked = false,
+  }) async {
+    _previousBirths = previousBirths;
+    _priorCSections = priorCSections;
+    _presentation = presentation;
+    _riskFactors
+      ..clear()
+      ..addAll(riskFactors);
+
+    final input = DeliveryAssessmentInput(
+      maternalAge: maternalAge,
+      heightCm: heightCm,
+      weightKg: weightKg,
+      gestationalWeek: _gestationalWeek,
+      previousBirths: previousBirths,
+      priorCSections: priorCSections,
+      systolicBp: systolicBp,
+      diastolicBp: diastolicBp,
+      fastingSugarMgDl: fastingSugarMgDl,
+      presentation: presentation,
+      riskFactors: Set<String>.from(riskFactors),
+    );
+
+    final result = await DeliveryPredictionEngine.evaluateWithModel(
+      input,
+      efwGrams: efwGrams,
+      inductionBooked: inductionBooked,
+    );
+    _latestPrediction = result;
+    notifyListeners();
+    return result;
+  }
 }

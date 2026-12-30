@@ -122,7 +122,7 @@ class _DeliveryAssessmentScreenState extends State<DeliveryAssessmentScreen> {
     });
   }
 
-  void _onEvaluate() {
+  Future<void> _onEvaluate() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     FocusScope.of(context).unfocus();
 
@@ -130,11 +130,10 @@ class _DeliveryAssessmentScreenState extends State<DeliveryAssessmentScreen> {
     final dia = int.parse(_diastolicController.text.trim());
     final sugar = int.parse(_sugarController.text.trim());
 
-    final result = AppState.instance.runDeliveryAssessment(
+    final result = await AppState.instance.evaluateDeliveryWithModel(
       maternalAge: _maternalAge,
       heightCm: _heightCm,
       weightKg: _weightKg,
-      gestationalWeek: _gestationalWeek,
       previousBirths: _previousBirths,
       priorCSections: _priorCSections,
       systolicBp: sys,
@@ -143,6 +142,8 @@ class _DeliveryAssessmentScreenState extends State<DeliveryAssessmentScreen> {
       presentation: _presentation,
       riskFactors: _selectedRisks,
     );
+
+    if (!mounted) return;
 
     Navigator.of(context).push(
       buildOnboardingRoute(DeliveryResultScreen(result: result)),
